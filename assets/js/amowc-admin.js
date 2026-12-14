@@ -249,6 +249,22 @@ jQuery( function ( $ ) {
 
 	/* ---------- "Add a product" box ---------- */
 
+	// selectWoo binds a document keydown handler per dropdown that is never removed, and it
+	// opens the dropdown on Space/Enter while the dropdown "has focus". When the items box is
+	// reloaded with the search focused (it is, right after adding a product), the removed
+	// search keeps that state and grabs the next Space typed anywhere, e.g. in item meta.
+	var searchInstance = null;
+
+	function dropStaleSearch() {
+		if ( searchInstance && ! document.contains( searchInstance.$element[ 0 ] ) ) {
+			searchInstance.$container.removeClass( 'select2-container--focus' );
+			if ( searchInstance.isOpen() ) {
+				searchInstance.close();
+			}
+			searchInstance = null;
+		}
+	}
+
 	function quickAdd() {
 		var $inside = $items.find( '.inside' );
 		var $row = $inside.find( '.woocommerce_order_items_wrapper' );
@@ -279,6 +295,8 @@ jQuery( function ( $ ) {
 				return { page: params.page || 1 };
 			} ), { cache: true } )
 		} );
+
+		searchInstance = $select.data( 'select2' ) || null;
 
 		$select.on( 'select2:select', function ( e ) {
 			var data = $.extend( {}, taxableAddress(), { product: e.params.data.id } );
@@ -342,6 +360,7 @@ jQuery( function ( $ ) {
 
 	// The items box is re-rendered after every change, so put the box and the tips back each time.
 	function decorate() {
+		dropStaleSearch();
 		quickAdd();
 		tips();
 	}
