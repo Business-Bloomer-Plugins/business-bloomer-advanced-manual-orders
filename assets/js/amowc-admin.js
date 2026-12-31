@@ -108,14 +108,60 @@ jQuery( function ( $ ) {
 			ajax: source( 'customers' )
 		} );
 
-		// A past order picked: repeat it all, or copy its products for the customer below.
-		function copyMode() {
-			var picked = !! $form.find( '#amowc_copy_from' ).val();
-			var all = picked && 'all' === $form.find( 'input[name="amowc_copy"]:checked' ).val();
-			$form.find( '.amowc-copy' ).prop( 'hidden', ! picked );
-			$form.find( '.amowc-new-fields' ).prop( 'hidden', all );
+		$form.find( '#amowc_repeat_customer' ).selectWoo( {
+			width: '100%',
+			allowClear: true,
+			placeholder: $form.find( '#amowc_repeat_customer' ).data( 'placeholder' ),
+			minimumInputLength: 0,
+			ajax: source( 'customers' )
+		} );
+
+		// Three ways to start: each tab shows only its own fields. A blank order is the default.
+		function setMode( mode ) {
+			if ( ! $form.find( '.amowc-panel[data-mode="' + mode + '"]' ).length ) {
+				mode = 'new';
+			}
+			$form.find( 'input[name="amowc_mode"]' ).val( mode );
+			$form.find( '.amowc-tab' ).each( function () {
+				var on = $( this ).data( 'mode' ) === mode;
+				$( this ).attr( 'aria-selected', on ? 'true' : 'false' ).toggleClass( 'is-active', on );
+			} );
+			$form.find( '.amowc-panel' ).each( function () {
+				$( this ).prop( 'hidden', $( this ).data( 'mode' ) !== mode );
+			} );
+			copyMode();
+			$form.trigger( 'amowc_mode', [ mode ] );
 		}
-		$form.on( 'change', '#amowc_copy_from, input[name="amowc_copy"]', copyMode );
+
+		// Repeating the whole order takes its currency too, so the currency field goes away.
+		function copyMode() {
+			var mode = $form.find( 'input[name="amowc_mode"]' ).val();
+			var repeat = 'repeat' === mode;
+			var products = 'products' === $form.find( 'input[name="amowc_copy"]:checked' ).val();
+			$form.find( '.amowc-repeat-customer' ).prop( 'hidden', ! products );
+			$form.find( '.amowc-new-fields' ).prop( 'hidden', repeat && ! products );
+			// Create order waits for the order or customer the tab is about.
+			$form.find( '.amowc-create' ).prop(
+				'disabled',
+				( repeat && ! $form.find( '#amowc_copy_from' ).val() ) || ( 'customer' === mode && ! $form.find( '#amowc_customer' ).val() )
+			);
+		}
+		$form.on( 'change', '#amowc_copy_from, #amowc_customer, input[name="amowc_copy"]', copyMode );
+
+		$form.on( 'click', '.amowc-tab', function () {
+			setMode( $( this ).data( 'mode' ) );
+		} );
+
+		// Arrow keys move between the tabs, as in any tab list.
+		$form.on( 'keydown', '.amowc-tab', function ( e ) {
+			var $tabs = $form.find( '.amowc-tab' );
+			var i = $tabs.index( this );
+			if ( 'ArrowRight' === e.key || 'ArrowLeft' === e.key ) {
+				e.preventDefault();
+				var $next = $tabs.eq( ( i + ( 'ArrowRight' === e.key ? 1 : $tabs.length - 1 ) ) % $tabs.length );
+				$next.trigger( 'focus' ).trigger( 'click' );
+			}
+		} );
 
 		$( document ).on( 'click', 'a.page-title-action', function ( e ) {
 			var href = $( this ).attr( 'href' ) || '';
@@ -123,7 +169,7 @@ jQuery( function ( $ ) {
 				return;
 			}
 			e.preventDefault();
-			$form.find( '.amowc-skip' ).attr( 'href', href );
+			setMode( 'new' );
 			openModal( $form );
 		} );
 	}

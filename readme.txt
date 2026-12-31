@@ -4,7 +4,7 @@ Tags: manual order, phone order, admin order, currency, add products
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.6
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,7 +18,7 @@ https://youtu.be/RCZxM-ybwV0
 
 = What it adds =
 
-* **New order form:** click "Add order", on the orders list or on an order. Start from a past order (pick from your latest 10 or search by name, email or number) and repeat it whole, or copy its products for a customer and currency you choose. Saved addresses are filled in.
+* **New order form:** click "Add order", on the orders list or on an order, and pick how to start: a blank order, an order for an existing customer (their saved addresses are filled in), or a repeat of a past order (pick from your latest 10 or search by name, email or number), whole or just its products for a customer you choose.
 * **Find any customer, fast:** search by name, email, phone, company or address (billing or shipping: street, city, postcode), on the new order form and in the order's Customer field. Registered customers and past guests are both listed, and phone numbers match however they were typed ("0915550101" finds "091-555-0101"). Pick one and their billing and shipping addresses are filled in on the spot. Pick a guest and the order stays a guest order.
 * **Add products in one click:** an "Add a product" box always sits above the order items. Best sellers come first, or type a name or SKU. Each pick adds one, pick it again for more. Every variation is listed on its own, "Any" attributes included, so there's nothing else to pick. Pick a product that's already on the order and its quantity goes up.
 * **Currency per order:** turn on the currency selector (one click, or in the settings) and pick any currency for a manual order, on the form or on the order screen while the order is unpaid. The currencies your store sells in come first, read from WooPayments, WPML, Aelia, CURCY, FOX, YayCurrency, TIV.NET, Price Based on Country and Booster.
@@ -101,6 +101,11 @@ Add its currencies in the settings and they show at the top of the list. Develop
 6. The settings, under WooCommerce > Settings > Advanced > Advanced Manual Orders.
 
 == Changelog ==
+
+= 1.1.0 =
+* New: the "Add order" window has three tabs, so you only see what you need: Blank order, Existing customer and Repeat an order. It always opens on Blank order.
+* "Create order" waits until you pick a customer (Existing customer) or a past order (Repeat an order).
+* For developers: new actions to add fields to each tab, and the amowc_order_search_result filter for the past order search.
 
 = 1.0.6 =
 * Fixed: after adding a product, typing a space in an item meta field opened the product search and stopped the typing.
