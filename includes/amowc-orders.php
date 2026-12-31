@@ -28,6 +28,7 @@ add_filter( 'default_hidden_columns', 'amowc_show_actions_column', 20, 2 );
  *     @type WC_Order|null $source      Order to copy from.
  *     @type string        $copy        What to copy from $source: all, customer, products.
  *     @type string        $status      auto-draft, or a real status like pending so it shows in the list.
+ *     @type string        $mode        The "Add order" tab it came from (new, customer, repeat), empty otherwise.
  * }
  * @return WC_Order
  */
@@ -40,6 +41,7 @@ function amowc_create_draft( $args ) {
 			'source'   => null,
 			'copy'     => '',
 			'status'   => 'auto-draft',
+			'mode'     => '',
 		)
 	);
 
@@ -204,20 +206,43 @@ function amowc_handle_new_order_form() {
 		wp_die( esc_html__( 'Sorry, you are not allowed to create orders.', 'business-bloomer-advanced-manual-orders' ) );
 	}
 
+	$mode     = amowc_new_order_mode();
 	$currency = isset( $_POST['amowc_new_currency'] ) ? sanitize_text_field( wp_unslash( $_POST['amowc_new_currency'] ) ) : '';
-	$source   = ! empty( $_POST['amowc_copy_from'] ) ? wc_get_order( absint( $_POST['amowc_copy_from'] ) ) : null;
+	$source   = 'repeat' === $mode && ! empty( $_POST['amowc_copy_from'] ) ? wc_get_order( absint( $_POST['amowc_copy_from'] ) ) : null;
+	$source   = $source && 'shop_order' === $source->get_type() ? $source : null;
+	$copy     = isset( $_POST['amowc_copy'] ) && 'all' === sanitize_key( $_POST['amowc_copy'] ) ? 'all' : 'products';
+
+	// Each tab sends only its own choices: a customer picked in another tab is ignored.
+	$customer = '';
+	if ( 'customer' === $mode && isset( $_POST['amowc_customer'] ) ) {
+		$customer = sanitize_text_field( wp_unslash( $_POST['amowc_customer'] ) );
+	} elseif ( 'repeat' === $mode && 'products' === $copy && isset( $_POST['amowc_repeat_customer'] ) ) {
+		$customer = sanitize_text_field( wp_unslash( $_POST['amowc_repeat_customer'] ) );
+	}
 
 	$order = amowc_create_draft(
 		array(
-			'customer' => isset( $_POST['amowc_customer'] ) ? sanitize_text_field( wp_unslash( $_POST['amowc_customer'] ) ) : '',
+			'customer' => $customer,
 			'currency' => array_key_exists( $currency, amowc_currencies() ) ? $currency : '',
-			'source'   => $source && 'shop_order' === $source->get_type() ? $source : null,
-			'copy'     => isset( $_POST['amowc_copy'] ) && 'all' === sanitize_key( $_POST['amowc_copy'] ) ? 'all' : 'products',
+			'source'   => $source,
+			'copy'     => $copy,
+			'mode'     => $mode,
 		)
 	);
 
 	wp_safe_redirect( $order->get_edit_order_url() );
 	exit;
+}
+
+/**
+ * The tab the "Add order" form was sent from: new, customer or repeat.
+ *
+ * @return string
+ */
+function amowc_new_order_mode() {
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- read by the form handlers, which check the nonce first.
+	$mode = isset( $_POST['amowc_mode'] ) ? sanitize_key( wp_unslash( $_POST['amowc_mode'] ) ) : 'new';
+	return in_array( $mode, array( 'new', 'customer', 'repeat' ), true ) ? $mode : 'new';
 }
 
 /**
@@ -481,6 +506,15 @@ function amowc_rest_search_orders( $request ) {
 				)
 			),
 		);
+
+		/**
+		 * One past order in the "Repeat an order" search results.
+		 *
+		 * @since 1.1.0
+		 * @param array    $result id and text, for the dropdown.
+		 * @param WC_Order $order  The order.
+		 */
+		$results[ count( $results ) - 1 ] = (array) apply_filters( 'amowc_order_search_result', end( $results ), $order );
 	}
 
 	return array( 'results' => $results );

@@ -111,32 +111,74 @@ function amowc_new_order_form() {
 				<input type="hidden" name="action" value="amowc_new_order">
 				<?php wp_nonce_field( 'amowc_new_order' ); ?>
 
-				<p>
-					<label for="amowc_copy_from"><?php esc_html_e( 'Start from a past order (optional)', 'business-bloomer-advanced-manual-orders' ); ?></label>
-					<select id="amowc_copy_from" name="amowc_copy_from" style="width:100%" data-placeholder="<?php esc_attr_e( 'Latest orders, or search by name, email or number', 'business-bloomer-advanced-manual-orders' ); ?>"></select>
-				</p>
+				<input type="hidden" name="amowc_mode" value="new">
+				<div class="amowc-tabs" role="tablist" aria-label="<?php esc_attr_e( 'How do you want to start?', 'business-bloomer-advanced-manual-orders' ); ?>">
+					<button type="button" role="tab" class="amowc-tab" data-mode="new" aria-selected="true"><?php esc_html_e( 'Blank order', 'business-bloomer-advanced-manual-orders' ); ?></button>
+					<button type="button" role="tab" class="amowc-tab" data-mode="customer" aria-selected="false"><?php esc_html_e( 'Existing customer', 'business-bloomer-advanced-manual-orders' ); ?></button>
+					<button type="button" role="tab" class="amowc-tab" data-mode="repeat" aria-selected="false"><?php esc_html_e( 'Repeat an order', 'business-bloomer-advanced-manual-orders' ); ?></button>
+				</div>
 
-				<fieldset class="amowc-copy" hidden>
-					<label><input type="radio" name="amowc_copy" value="all" checked> <?php esc_html_e( 'Repeat the whole order', 'business-bloomer-advanced-manual-orders' ); ?></label>
-					<span class="description"><?php esc_html_e( 'Same customer, addresses, currency, products, prices, shipping, fees and coupons. Payment, invoices and order notes are not copied.', 'business-bloomer-advanced-manual-orders' ); ?></span>
-					<label><input type="radio" name="amowc_copy" value="products"> <?php esc_html_e( 'Copy the products only', 'business-bloomer-advanced-manual-orders' ); ?></label>
-					<span class="description"><?php esc_html_e( 'Same products and quantities at today\'s prices, for the customer below.', 'business-bloomer-advanced-manual-orders' ); ?></span>
-				</fieldset>
+				<div class="amowc-panel" role="tabpanel" data-mode="new">
+					<p class="description amowc-panel__intro"><?php esc_html_e( 'A new, empty order. Add the customer and products on the order screen.', 'business-bloomer-advanced-manual-orders' ); ?></p>
+					<?php
+					/**
+					 * Fields in the "Blank order" tab of the "Add order" form.
+					 *
+					 * @since 1.1.0
+					 */
+					do_action( 'amowc_new_order_panel_new' );
+					?>
+				</div>
 
-				<div class="amowc-new-fields">
+				<div class="amowc-panel" role="tabpanel" data-mode="customer" hidden>
 					<p>
 						<label for="amowc_customer"><?php esc_html_e( 'Customer', 'business-bloomer-advanced-manual-orders' ); ?></label>
-						<select id="amowc_customer" name="amowc_customer" data-placeholder="<?php esc_attr_e( 'Guest, or search by name, email, phone, address or postcode', 'business-bloomer-advanced-manual-orders' ); ?>" style="width:100%"></select>
+						<select id="amowc_customer" name="amowc_customer" data-placeholder="<?php esc_attr_e( 'Search by name, email, phone, address or postcode', 'business-bloomer-advanced-manual-orders' ); ?>" style="width:100%"></select>
 						<span class="description"><?php esc_html_e( 'Registered customers and past guests. Their billing and shipping addresses are filled in.', 'business-bloomer-advanced-manual-orders' ); ?></span>
 					</p>
+					<?php
+					/**
+					 * Fields in the "Existing customer" tab of the "Add order" form.
+					 *
+					 * @since 1.1.0
+					 */
+					do_action( 'amowc_new_order_panel_customer' );
+					?>
+				</div>
 
+				<div class="amowc-panel" role="tabpanel" data-mode="repeat" hidden>
+					<p>
+						<label for="amowc_copy_from"><?php esc_html_e( 'Past order', 'business-bloomer-advanced-manual-orders' ); ?></label>
+						<select id="amowc_copy_from" name="amowc_copy_from" style="width:100%" data-placeholder="<?php esc_attr_e( 'Latest orders, or search by name, email or number', 'business-bloomer-advanced-manual-orders' ); ?>"></select>
+					</p>
+					<fieldset class="amowc-copy">
+						<label><input type="radio" name="amowc_copy" value="all" checked> <?php esc_html_e( 'Repeat the whole order', 'business-bloomer-advanced-manual-orders' ); ?></label>
+						<span class="description"><?php esc_html_e( 'Same customer, addresses, currency, products, prices, shipping, fees and coupons. Payment, invoices and order notes are not copied.', 'business-bloomer-advanced-manual-orders' ); ?></span>
+						<label><input type="radio" name="amowc_copy" value="products"> <?php esc_html_e( 'Copy the products only', 'business-bloomer-advanced-manual-orders' ); ?></label>
+						<span class="description"><?php esc_html_e( 'Same products and quantities at today\'s prices.', 'business-bloomer-advanced-manual-orders' ); ?></span>
+					</fieldset>
+					<p class="amowc-repeat-customer" hidden>
+						<label for="amowc_repeat_customer"><?php esc_html_e( 'For this customer (optional)', 'business-bloomer-advanced-manual-orders' ); ?></label>
+						<select id="amowc_repeat_customer" name="amowc_repeat_customer" data-placeholder="<?php esc_attr_e( 'Nobody yet, or search by name, email, phone, address or postcode', 'business-bloomer-advanced-manual-orders' ); ?>" style="width:100%"></select>
+					</p>
+					<?php
+					/**
+					 * Fields in the "Repeat an order" tab of the "Add order" form.
+					 *
+					 * @since 1.1.0
+					 */
+					do_action( 'amowc_new_order_panel_repeat' );
+					?>
+				</div>
+
+				<div class="amowc-new-fields">
 					<?php amowc_currency_selector( 'amowc_new_currency', get_woocommerce_currency() ); ?>
 				</div>
 
 				<div class="amowc-modal__actions">
-					<a href="#" class="amowc-skip"><?php esc_html_e( 'Skip, open an empty order', 'business-bloomer-advanced-manual-orders' ); ?></a>
+					<span class="amowc-modal__extra"></span>
 					<button type="button" class="button amowc-close"><?php esc_html_e( 'Cancel', 'business-bloomer-advanced-manual-orders' ); ?></button>
-					<button type="submit" class="button button-primary"><?php esc_html_e( 'Start order', 'business-bloomer-advanced-manual-orders' ); ?></button>
+					<button type="submit" class="button button-primary amowc-create"><?php esc_html_e( 'Create order', 'business-bloomer-advanced-manual-orders' ); ?></button>
 				</div>
 			</form>
 		</div>

@@ -62,10 +62,6 @@
 	margin-top: 24px;
 }
 
-.amowc-modal__actions .amowc-skip {
-	margin-right: auto;
-}
-
 .amowc-rates fieldset {
 	margin-bottom: 16px;
 }
@@ -363,4 +359,57 @@ select[name="wc_order_action"] option[value^="amowc_"] {
 	color: #fff;
 	background: var(--amowc-accent);
 	border-radius: 10px;
+}
+
+/* "Add order": three ways to start, as tabs. */
+.amowc-tabs {
+	display: flex;
+	gap: 4px;
+	margin: 0 0 16px;
+	border-bottom: 1px solid #dcdcde;
+}
+
+.amowc-tab {
+	flex: 1;
+	padding: 10px 8px;
+	margin-bottom: -1px;
+	border: 1px solid transparent;
+	border-radius: 4px 4px 0 0;
+	background: none;
+	color: #50575e;
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.amowc-tab:hover {
+	color: var(--amowc-accent);
+}
+
+.amowc-tab.is-active {
+	border-color: #dcdcde #dcdcde #fff;
+	background: #fff;
+	color: var(--amowc-accent);
+	box-shadow: inset 0 3px 0 var(--amowc-accent);
+}
+
+.amowc-tab:focus-visible {
+	outline: 2px solid var(--amowc-accent);
+	outline-offset: -2px;
+}
+
+.amowc-panel[hidden] {
+	display: none;
+}
+
+.amowc-panel__intro {
+	margin: 0 0 16px !important;
+}
+
+.amowc-modal__extra {
+	margin-right: auto;
+}
+
+.amowc-modal__extra:empty {
+	display: none;
 }
